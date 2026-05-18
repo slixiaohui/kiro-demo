@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A股交易平台 - Web版</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header id="navbar">
+    <div class="nav-left">
+      <span class="nav-brand">A股交易平台</span>
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active">行情</a>
+        <a href="#" class="nav-item">交易</a>
+        <a href="#" class="nav-item">分析</a>
+        <a href="#" class="nav-item">选股</a>
+        <a href="#" class="nav-item">资讯</a>
+        <a href="#" class="nav-item">工具</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <span class="nav-time" id="nav-time">--:--:--</span>
+      <span class="nav-status" id="nav-status">● 已连接</span>
+    </div>
+  </header>
+
+  <!-- 主体内容区 -->
+  <main id="app-main">
+    <!-- 左侧面板: 自选股 + 板块 -->
+    <aside id="panel-left">
+      <div class="panel-section" id="watchlist-panel">
+        <div class="panel-tabs">
+          <button class="tab-btn active" data-tab="watchlist">自选股</button>
+          <button class="tab-btn" data-tab="sectors">板块</button>
+          <button class="tab-btn" data-tab="ranking">涨幅榜</button>
+        </div>
+        <div class="panel-content" id="watchlist-content">
+          <table class="stock-table" id="watchlist-table">
+            <thead>
+              <tr>
+                <th>名称</th>
+                <th>现价</th>
+                <th>涨幅</th>
+                <th>成交量</th>
+              </tr>
+            </thead>
+            <tbody id="watchlist-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中间主区域: 图表 -->
+    <section id="panel-center">
+      <!-- 个股标题信息 -->
+      <div id="stock-header">
+        <span class="stock-symbol" id="hdr-symbol">300083</span>
+        <span class="stock-name" id="hdr-name">创世纪</span>
+        <span class="stock-price price-up" id="hdr-price">11.93</span>
+        <span class="stock-change price-up" id="hdr-change">+1.40 +13.30%</span>
+      </div>
+
+      <!-- 图表切换Tab -->
+      <div id="chart-tabs">
+        <button class="chart-tab active" data-chart="minute">分时</button>
+        <button class="chart-tab" data-chart="day">日K</button>
+        <button class="chart-tab" data-chart="week">周K</button>
+        <button class="chart-tab" data-chart="month">月K</button>
+        <button class="chart-tab" data-chart="5m">5分</button>
+        <button class="chart-tab" data-chart="15m">15分</button>
+        <button class="chart-tab" data-chart="30m">30分</button>
+        <button class="chart-tab" data-chart="60m">60分</button>
+      </div>
+
+      <!-- 图表Canvas区域 -->
+      <div id="chart-container">
+        <canvas id="main-chart"></canvas>
+        <canvas id="volume-chart"></canvas>
+        <canvas id="indicator-chart"></canvas>
+      </div>
+
+      <!-- 技术指标切换 -->
+      <div id="indicator-tabs">
+        <button class="ind-tab active" data-ind="macd">MACD</button>
+        <button class="ind-tab" data-ind="kdj">KDJ</button>
+        <button class="ind-tab" data-ind="rsi">RSI</button>
+        <button class="ind-tab" data-ind="boll">BOLL</button>
+      </div>
+    </section>
+
+    <!-- 右侧面板: 盘口 + 资金 -->
+    <aside id="panel-right">
+      <!-- 五档盘口 -->
+      <div class="panel-section" id="orderbook-panel">
+        <div class="panel-title">五档盘口</div>
+        <div id="orderbook-content">
+          <table class="orderbook-table" id="asks-table">
+            <tbody id="asks-body"></tbody>
+          </table>
+          <div class="orderbook-divider">
+            <span class="current-price price-up" id="ob-price">11.93</span>
+          </div>
+          <table class="orderbook-table" id="bids-table">
+            <tbody id="bids-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 个股详情 -->
+      <div class="panel-section" id="detail-panel">
+        <div class="panel-title">交易数据</div>
+        <div class="detail-grid" id="detail-grid">
+          <div class="detail-item"><span class="label">开盘</span><span class="value" id="d-open">11.93</span></div>
+          <div class="detail-item"><span class="label">最高</span><span class="value price-up" id="d-high">13.36</span></div>
+          <div class="detail-item"><span class="label">最低</span><span class="value price-down" id="d-low">9.83</span></div>
+          <div class="detail-item"><span class="label">昨收</span><span class="value" id="d-preclose">10.53</span></div>
+          <div class="detail-item"><span class="label">成交量</span><span class="value" id="d-volume">20.3万</span></div>
+          <div class="detail-item"><span class="label">成交额</span><span class="value" id="d-amount">3.2亿</span></div>
+          <div class="detail-item"><span class="label">换手率</span><span class="value" id="d-turnover">15.5%</span></div>
+          <div class="detail-item"><span class="label">委比</span><span class="value price-down" id="d-weibi">-65.65%</span></div>
+        </div>
+      </div>
+
+      <!-- 资金流向 -->
+      <div class="panel-section" id="moneyflow-panel">
+        <div class="panel-title">资金流向</div>
+        <canvas id="flow-chart" width="280" height="120"></canvas>
+        <div id="flow-data">
+          <div class="flow-row">
+            <span class="flow-label">主力流入</span>
+            <span class="flow-value price-up" id="flow-in">17985.8万</span>
+          </div>
+          <div class="flow-row">
+            <span class="flow-label">主力流出</span>
+            <span class="flow-value price-down" id="flow-out">17316.0万</span>
+          </div>
+          <div class="flow-row">
+            <span class="flow-label">主力净额</span>
+            <span class="flow-value price-up" id="flow-net">+669.8万</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 成交明细 -->
+      <div class="panel-section" id="trades-panel">
+        <div class="panel-title">成交明细</div>
+        <div class="trades-header">
+          <span>时间</span><span>价格</span><span>数量</span>
+        </div>
+        <div id="trades-list" class="trades-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 底部状态栏 -->
+  <footer id="statusbar">
+    <div class="status-indices">
+      <span class="index-item">
+        <span class="index-name">上证指数</span>
+        <span class="index-value price-down" id="idx-sh">3929.06</span>
+        <span class="index-change price-down" id="idx-sh-chg">-22.08 -0.56%</span>
+      </span>
+      <span class="index-item">
+        <span class="index-name">深证成指</span>
+        <span class="index-value price-down" id="idx-sz">11862.35</span>
+        <span class="index-change price-down" id="idx-sz-chg">-85.12 -0.71%</span>
+      </span>
+      <span class="index-item">
+        <span class="index-name">创业板指</span>
+        <span class="index-value price-up" id="idx-cy">2345.67</span>
+        <span class="index-change price-up" id="idx-cy-chg">+12.34 +0.53%</span>
+      </span>
+    </div>
+    <div class="status-right">
+      <span id="status-time">2026-05-18 15:00:00</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+
+  <!-- 交易委托弹窗 -->
+  <div id="trade-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">委托下单</span>
+        <button class="modal-close" onclick="closeTradeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="trade-stock-info">
+          <span id="trade-symbol">300083</span>
+          <span id="trade-name">创世纪</span>
+          <span id="trade-price" class="price-up">11.93</span>
+        </div>
+        <div class="trade-direction">
+          <button class="dir-btn buy active" id="btn-buy" onclick="setTradeDir('buy')">买入</button>
+          <button class="dir-btn sell" id="btn-sell" onclick="setTradeDir('sell')">卖出</button>
+        </div>
+        <div class="trade-form">
+          <div class="form-row">
+            <label>委托价格</label>
+            <div class="price-input-group">
+              <button class="price-adj" onclick="adjPrice(-0.01)">-</button>
+              <input type="number" id="trade-price-input" step="0.01" value="11.93">
+              <button class="price-adj" onclick="adjPrice(+0.01)">+</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>委托数量(手)</label>
+            <input type="number" id="trade-qty-input" step="1" min="1" value="100">
+          </div>
+          <div class="qty-shortcuts">
+            <button onclick="setQtyPct(25)">1/4仓</button>
+            <button onclick="setQtyPct(50)">1/2仓</button>
+            <button onclick="setQtyPct(75)">3/4仓</button>
+            <button onclick="setQtyPct(100)">全仓</button>
+          </div>
+          <div class="trade-summary">
+            <span>预估金额: <strong id="trade-amount">¥11,930.00</strong></span>
+          </div>
+          <button class="trade-submit-btn buy" id="trade-submit" onclick="submitOrder()">确认买入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 搜索弹窗 -->
+  <div id="search-modal" class="modal hidden">
+    <div class="modal-content search-modal-content">
+      <div class="search-input-wrap">
+        <input type="text" id="search-input" placeholder="输入股票代码或名称..." autocomplete="off">
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- 快捷键提示 -->
+  <div id="shortcuts-toast" class="toast hidden">
+    <div class="toast-content">
+      <div><kbd>F1</kbd> 买入 <kbd>F2</kbd> 卖出 <kbd>F3</kbd> 搜索</div>
+      <div><kbd>↑↓</kbd> 切换股票 <kbd>F5</kbd> 刷新 <kbd>Esc</kbd> 关闭</div>
+    </div>
+  </div>
+</body>
+</html>

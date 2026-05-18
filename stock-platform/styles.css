@@ -1,0 +1,783 @@
+/* ========== A股交易平台 - 暗色主题样式 ========== */
+
+:root {
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #16213e;
+  --bg-panel: #0f0f23;
+  --bg-header: #1a1a3e;
+  --bg-hover: #2a2a4e;
+  --bg-selected: #3a3a5e;
+
+  --up: #ff4757;
+  --up-light: #ff6b7a;
+  --up-bg: rgba(255, 71, 87, 0.1);
+  --down: #2ed573;
+  --down-light: #7bed9f;
+  --down-bg: rgba(46, 213, 115, 0.1);
+  --flat: #ffa502;
+
+  --text-primary: #e8e8e8;
+  --text-secondary: #a0a0b0;
+  --text-muted: #6c6c8a;
+
+  --border: #2a2a4a;
+  --border-light: #3a3a5a;
+
+  --font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+  --font-sans: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ===== 价格颜色 ===== */
+.price-up { color: var(--up) !important; }
+.price-down { color: var(--down) !important; }
+.price-flat { color: var(--flat) !important; }
+
+/* ===== 顶部导航栏 ===== */
+#navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 32px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  padding: 0 12px;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-brand {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--up);
+  letter-spacing: 1px;
+}
+
+.nav-menu {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-item {
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { background: var(--bg-selected); color: #fff; }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-time { color: var(--text-secondary); font-family: var(--font-mono); }
+.nav-status { color: var(--down); font-size: 11px; }
+
+/* ===== 主体布局 ===== */
+#app-main {
+  display: grid;
+  grid-template-columns: 260px 1fr 290px;
+  height: calc(100vh - 32px - 28px);
+  gap: 1px;
+  background: var(--border);
+}
+
+/* ===== 左侧面板 ===== */
+#panel-left {
+  background: var(--bg-panel);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active {
+  color: #fff;
+  background: var(--bg-panel);
+  border-bottom: 2px solid var(--up);
+}
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* ===== 股票表格 ===== */
+.stock-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.stock-table thead {
+  position: sticky;
+  top: 0;
+  background: var(--bg-secondary);
+  z-index: 1;
+}
+
+.stock-table th {
+  padding: 4px 6px;
+  text-align: right;
+  color: var(--text-muted);
+  font-weight: normal;
+  border-bottom: 1px solid var(--border);
+}
+
+.stock-table th:first-child { text-align: left; }
+
+.stock-table td {
+  padding: 4px 6px;
+  text-align: right;
+  font-family: var(--font-mono);
+  border-bottom: 1px solid rgba(42, 42, 74, 0.3);
+}
+
+.stock-table td:first-child {
+  text-align: left;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+.stock-table tr {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.stock-table tr:hover { background: var(--bg-hover); }
+.stock-table tr.selected { background: var(--bg-selected); }
+
+/* 价格闪烁动画 */
+@keyframes flash-up {
+  0%, 100% { background: transparent; }
+  50% { background: var(--up-bg); }
+}
+
+@keyframes flash-down {
+  0%, 100% { background: transparent; }
+  50% { background: var(--down-bg); }
+}
+
+.flash-up { animation: flash-up 0.3s ease; }
+.flash-down { animation: flash-down 0.3s ease; }
+
+/* ===== 中间面板 ===== */
+#panel-center {
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#stock-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.stock-symbol { color: var(--text-muted); font-size: 11px; }
+.stock-name { font-size: 14px; font-weight: bold; }
+.stock-price { font-size: 20px; font-weight: bold; font-family: var(--font-mono); }
+.stock-change { font-size: 13px; font-family: var(--font-mono); }
+
+#chart-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.chart-tab {
+  padding: 3px 10px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 11px;
+  border-radius: 3px;
+}
+
+.chart-tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+.chart-tab.active { color: #fff; background: var(--bg-selected); }
+
+#chart-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 0;
+}
+
+#main-chart {
+  flex: 3;
+  width: 100%;
+  min-height: 0;
+}
+
+#volume-chart {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+}
+
+#indicator-chart {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+}
+
+#indicator-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px 8px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.ind-tab {
+  padding: 2px 8px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 10px;
+  border-radius: 2px;
+}
+
+.ind-tab:hover { color: var(--text-primary); }
+.ind-tab.active { color: var(--flat); font-weight: bold; }
+
+/* ===== 右侧面板 ===== */
+#panel-right {
+  background: var(--bg-panel);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-section {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 8px;
+}
+
+.panel-title {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(42, 42, 74, 0.5);
+  margin-bottom: 4px;
+}
+
+/* ===== 五档盘口 ===== */
+.orderbook-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.orderbook-table td {
+  padding: 2px 4px;
+}
+
+.orderbook-table .ob-label {
+  color: var(--text-muted);
+  width: 30px;
+}
+
+.orderbook-table .ob-price { width: 60px; text-align: right; }
+.orderbook-table .ob-volume { text-align: right; color: var(--text-secondary); }
+
+.orderbook-table .ob-bar {
+  position: relative;
+}
+
+.orderbook-table .ob-bar-fill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  opacity: 0.15;
+}
+
+.orderbook-divider {
+  text-align: center;
+  padding: 4px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 2px 0;
+}
+
+.current-price { font-size: 16px; font-weight: bold; font-family: var(--font-mono); }
+
+/* ===== 交易详情网格 ===== */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+
+.detail-item .label { color: var(--text-muted); }
+.detail-item .value { font-family: var(--font-mono); font-size: 11px; }
+
+/* ===== 资金流向 ===== */
+#flow-chart {
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+
+#flow-data {
+  margin-top: 4px;
+}
+
+.flow-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  font-size: 11px;
+}
+
+.flow-label { color: var(--text-muted); }
+.flow-value { font-family: var(--font-mono); }
+
+/* ===== 底部状态栏 ===== */
+#statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 28px;
+  background: var(--bg-header);
+  border-top: 1px solid var(--border);
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.status-indices {
+  display: flex;
+  gap: 20px;
+}
+
+.index-item {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.index-name { color: var(--text-muted); }
+.index-value { font-family: var(--font-mono); font-weight: bold; }
+.index-change { font-family: var(--font-mono); font-size: 10px; }
+
+.status-right { color: var(--text-secondary); font-family: var(--font-mono); }
+
+/* ===== 滚动条美化 ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-panel); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #4a4a6a; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 1200px) {
+  #app-main {
+    grid-template-columns: 200px 1fr 240px;
+  }
+}
+
+
+/* ===== 成交明细 ===== */
+.trades-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 4px;
+  color: var(--text-muted);
+  font-size: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.trades-list {
+  max-height: 150px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.trade-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 1px 4px;
+  border-bottom: 1px solid rgba(42, 42, 74, 0.2);
+}
+
+.trade-row:hover { background: var(--bg-hover); }
+
+/* ===== 模态框 ===== */
+.modal {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+}
+
+.modal.hidden { display: none; }
+
+.modal-content {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  width: 380px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title { font-size: 14px; font-weight: bold; }
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.modal-close:hover { color: var(--up); }
+
+.modal-body { padding: 16px; }
+
+/* ===== 交易委托表单 ===== */
+.trade-stock-info {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px;
+  background: var(--bg-panel);
+  border-radius: 4px;
+}
+
+.trade-stock-info span:first-child { color: var(--text-muted); font-size: 11px; }
+.trade-stock-info span:nth-child(2) { font-size: 13px; font-weight: bold; }
+.trade-stock-info span:last-child { font-size: 18px; font-weight: bold; font-family: var(--font-mono); }
+
+.trade-direction {
+  display: flex;
+  gap: 0;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.dir-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dir-btn.buy {
+  background: rgba(255, 71, 87, 0.2);
+  color: var(--up);
+  border: 1px solid rgba(255, 71, 87, 0.3);
+}
+
+.dir-btn.buy.active {
+  background: var(--up);
+  color: #fff;
+}
+
+.dir-btn.sell {
+  background: rgba(46, 213, 115, 0.2);
+  color: var(--down);
+  border: 1px solid rgba(46, 213, 115, 0.3);
+}
+
+.dir-btn.sell.active {
+  background: var(--down);
+  color: #fff;
+}
+
+.trade-form { display: flex; flex-direction: column; gap: 12px; }
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-row label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.form-row input {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-align: center;
+  width: 100%;
+}
+
+.form-row input:focus {
+  outline: none;
+  border-color: var(--flat);
+}
+
+.price-input-group {
+  display: flex;
+  align-items: stretch;
+}
+
+.price-input-group input {
+  border-radius: 0;
+  flex: 1;
+}
+
+.price-adj {
+  background: var(--bg-hover);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  width: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.price-adj:first-child { border-radius: 4px 0 0 4px; }
+.price-adj:last-child { border-radius: 0 4px 4px 0; }
+.price-adj:hover { background: var(--bg-selected); }
+
+.qty-shortcuts {
+  display: flex;
+  gap: 6px;
+}
+
+.qty-shortcuts button {
+  flex: 1;
+  padding: 5px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 3px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.qty-shortcuts button:hover {
+  background: var(--bg-selected);
+  color: var(--text-primary);
+}
+
+.trade-summary {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 12px;
+  padding: 8px;
+  background: var(--bg-panel);
+  border-radius: 4px;
+}
+
+.trade-summary strong {
+  color: var(--flat);
+  font-family: var(--font-mono);
+}
+
+.trade-submit-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.trade-submit-btn.buy {
+  background: var(--up);
+  color: #fff;
+}
+
+.trade-submit-btn.sell {
+  background: var(--down);
+  color: #fff;
+}
+
+.trade-submit-btn:hover { opacity: 0.85; }
+
+/* ===== 搜索弹窗 ===== */
+.search-modal-content {
+  width: 450px;
+  padding: 0;
+}
+
+.search-input-wrap {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.search-input-wrap input {
+  width: 100%;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+}
+
+.search-input-wrap input:focus {
+  border-color: var(--flat);
+}
+
+.search-results {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.search-result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid rgba(42, 42, 74, 0.3);
+}
+
+.search-result-item:hover { background: var(--bg-hover); }
+
+.search-result-item .sr-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-result-item .sr-name { font-size: 13px; }
+.search-result-item .sr-code { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+.search-result-item .sr-price { font-family: var(--font-mono); font-size: 13px; }
+
+/* ===== Toast提示 ===== */
+.toast {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+}
+
+.toast.hidden { display: none; }
+
+.toast-content {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: flex;
+  gap: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+kbd {
+  background: var(--bg-hover);
+  border: 1px solid var(--border-light);
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 10px;
+  color: var(--flat);
+  font-family: var(--font-mono);
+}
+
+/* ===== 板块视图 ===== */
+.sector-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.sector-table td {
+  padding: 3px 6px;
+  border-bottom: 1px solid rgba(42, 42, 74, 0.3);
+}
+
+.sector-table tr { cursor: pointer; transition: background 0.15s; }
+.sector-table tr:hover { background: var(--bg-hover); }
+
+.sector-name { font-family: var(--font-sans); }
+.sector-pct { font-family: var(--font-mono); text-align: right; }
+.sector-count { font-family: var(--font-mono); text-align: right; color: var(--text-muted); font-size: 10px; }

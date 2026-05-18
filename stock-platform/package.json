@@ -1,0 +1,10 @@
+{
+  "name": "stock-trading-platform",
+  "version": "1.0.0",
+  "private": true,
+  
+  "scripts": {
+    "dev": "bun run src/server.ts",
+    "build": "bun build src/main.tsx --outdir=dist --target=browser"
+  }
+}
